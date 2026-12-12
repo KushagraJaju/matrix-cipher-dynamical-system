@@ -1,0 +1,130 @@
+Console output excerpts from the project report, in run_all order.
+The comparison table printed by compare_systems is written to figures/comparison_table.txt when you run the code.
+
+  ok  char poly of K is l^3-6l^2+7l-1 (hand)
+  ok  det(K) = 1, so K^-1 is an integer matrix
+  ok  prod of eigenvalues = det = 1, sum = trace = 6
+  ok  integer det=1 key cannot be contracting: rho>1 and some |l|<1 (product = 1)
+  ok  Cayley-Hamilton: C_3 = M(6K^2 - 7K + I) exactly
+  ok  two rounds = M K^2
+  ok  det(M) = 398 (invertible plaintext, hand value)
+  ok  exact decryption after 15 integer rounds
+  ok  overflow guard: n=60 exceeds 2^53 and is refused (not silently wrong)
+  ok  cond(K^30)^(1/30) = 27.20 -> |l1/l3| = 27.09 (within 10%)
+  ok  sv-ratio of C_n decays at the rate (|l2|/|l1|)^n
+  ok  ciphertext-only attacker finds dominant direction to < 0.01 deg after 12 rounds
+  ok  ||C_{n+1}||/||C_n|| -> |l1| (eigenvalue leak)
+  ok  known plaintext: K = M^-1 C_1
+  ok  consecutive ciphertexts: K = C_n^-1 C_{n+1}
+  ok  known plaintext with unknown n returns the effective key K^n
+  ok  singular plaintext [1 2 3;4 5 6;7 8 9] (v1 sample) is rejected by the attack
+  ok  decaying key has eigenvalues 0.3, 0.6 (hand)
+  ok  ciphertext norm decays like 0.6^n
+  ok  2x2 det=1, |tr|<2 integer keys: only periods 3, 4, 6 occur (crystallographic restriction)
+  ok  shear: K^n = [1 n; 0 1] (linear growth, no period)
+  ok  trace -1, 0, 1 <-> theta = 2pi/3, pi/2, pi/3
+  ok  unipotent key has det 1
+  ok  (K-I)^3 = 0 but (K-I)^2 ~= 0 : single 3x3 Jordan block
+  ok  ||K^n|| grows like n^2 (ratio 4 at doubling)
+  ok  no overflow up to n=200 (entries ~ 2e4)
+  ok  mod p: char poly has no root in GF(p) -> no invariant line, alignment attack impossible
+  ok  order of K = p^3 - 1 = 15813250 (Singer cycle)
+  ok  K * K^-1 = I mod p
+  ok  mod p: exact decryption after 50 rounds
+  ok  mod p: known plaintext still recovers K
+  ok  K^(p^3-1) = I mod p
+  ok  orthogonal key: K^T K = I
+  ok  no eigenvalue 1 -> no invariant direction
+  ok  cond(K^n) = 1 for all n
+  ok  floating-point decryption error after 1000 rounds < 1e-9
+  ok  continuous: |eig(e^A)| = e^{Re mu}; Re mu<0 <-> |lambda|<1
+ALL 37 CHECKS PASSED
+
+=== VULNERABLE SYSTEM ===
+K =
+   3   2   1
+   1   1   1
+   1   1   2
+eigenvalues: [4.4909 1.3434 0.16576]
+det(K)=1, rho=4.4909, class: unstable (rho>1)
+cond(K^n)^(1/n) -> max|l|/min|l| = 27.093
+period: Inf (Inf = none found), fixed coordinate: 0
+n=15: max|C_n| = 1.3e+11 (limit 9.0e15), exact decryption: 1
+dominant left eigenvector w1 = [-0.6879 -0.5347 -0.4908]
+after n=10 rounds: worst row angle to w1 = 4.71e-04 deg, attacker estimate error = 3.26e-05 deg
+lambda_1 estimate from ||C_{n+1}||/||C_n|| at n=25: 4.49086 (true 4.49086)
+decryption error, ciphertext stored with relative error 1e-8, n=1..12: [4.16e-06 0.000112 0.00303 0.082 2.22 60.2 1.63e+03 4.42e+04 1.2e+06 3.24e+07 8.79e+08 2.38e+10]
+known-plaintext recovers K exactly: 1;  consecutive-ciphertext recovers K exactly: 1
+=== REAL-VALUED DECAYING KEY ===
+eigenvalues: [0.6 0.3] -> asymptotically stable (rho<1)
+||C_n||_F: n=1 3.4, n=10 0.0325, n=30 1.19e-06;  plaintext lost (error>1) from n=12
+=== PART A: 2x2 integer matrices with |lambda|=1 ===
+  det  trace  period  #matrices(of entries in -4..4)
+  -1   +0        2   52
+  +1   -2        2   1
+  +1   -2      Inf   36
+  +1   -1        3   12
+  +1   +0        4   10
+  +1   +1        6   12
+  +1   +2        1   1
+  +1   +2      Inf   36
+Periods found for det=+1, |tr|<2: [3 4 6]  (crystallographic restriction: only 1,2,3,4,6 exist)
+tr=+-2, det=1: K=+-I (period 1/2) or a SHEAR [1 1;0 1] with K^n=[1 n;0 1] (never periodic, linear growth).
+=== ROUTE 1: integer key ===
+Phi3+Phi4 key (4x4): period 12; after 12 rounds C_12 == M ? 1  -> plaintext reappears
+Max possible period of a finite-order integer matrix, n=1..8: [2 6 6 12 12 30 30 60]
+Unipotent dense key: class "rho=1 but NOT bounded (Jordan block: polynomial growth)", period Inf, fixed coord 0, K^n dense from n=3
+||K^n||_F: n=50 2452, n=100 9902, n=200 39802  -> ratio(2n/n)=4.02 (quadratic growth => 4)
+alignment attack: worst row angle to invariant direction n=10: 8.93 deg, n=60: 1.37 deg (decays like 1/n, not geometrically)
+exact decryption at n=60: 1, max|C_60| = 73190
+=== ROUTE 2: mod p = 251 ===
+K =
+   153     7    36
+   235   127   131
+    21   142   210
+det mod p = 248, eigenvalue in GF(p)? 0, fixed coord? 0, K^1 dense, order(K) = 15813250 = p^3-1 = 15813250
+n = 10^6 rounds: decrypt exact: 1 (K^n via square-and-multiply)
+known-plaintext recovers K: 1; consecutive recovers K: 1  (linear => full recovery still possible)
+=== ROUTE 3: real orthogonal, angles (1, sqrt 2) rad ===
+eigenvalues: [0.5403+0.8415i 0.5403-0.8415i 0.1559+0.9878i 0.1559-0.9878i]
+||K^T K - I|| = 6.7e-16, cond(K^n) = 1.0000 for all n, class: marginally stable (rho=1, bounded: no Jordan growth), fixed coord 0, K^n dense from n=1
+decryption error (max abs, plaintext entries 0..25), n = [1 10 100 1000 5000]: [1.78e-14 4.62e-14 4.16e-13 4.22e-12 2.12e-11]
+with 1e-8 relative ciphertext noise the error stays ~2.8e-07 for n up to 200 (cond = 1: no amplification)
+sigma_min/sigma_max of C_n: n=1 0.2148, n=50 0.2148 (no collapse -> no alignment leak)
+known-plaintext attack error on K: 1.8e-15 (full recovery still works)
+A1: eig = [-1 -2.5], Re max = -1.00 -> stable node (Re\mu<0); |eig(expm(A))| vs exp(Re mu) max diff 2.8e-17
+A2: eig = [0+2i 0-2i], Re max = +0.00 -> centre (Re\mu=0); |eig(expm(A))| vs exp(Re mu) max diff 2.2e-16
+A3: eig = [0.4 0.2], Re max = +0.40 -> unstable (Re\mu>0); |eig(expm(A))| vs exp(Re mu) max diff 2.2e-16
+A4: eig = [-0.2+3i -0.2-3i], Re max = -0.20 -> stable spiral; |eig(expm(A))| vs exp(Re mu) max diff 2.2e-16
+
+=== MONTE CARLO VALIDATION ON RANDOM UNIMODULAR INTEGER KEYS ===
+keys generated: 300, skipped (entries > 200): 0, kept: 300 (largest entry 59)
+exact decryption after 5 rounds:       300 / 300
+known-plaintext recovers K exactly:    300 / 300
+keys used for the rate comparison: 199; skipped: 56 complex dominant pair, 45 with |l1| ~ |l2|, 0 with too few fit points
+alignment rate  sigma2/sigma1 vs |l2/l1|: median rel. error 0.014, 90th pct 0.080, within 10%: 183 / 199
+conditioning    cond(K^n) slope vs |l1/l3|: median rel. error 0.000, 90th pct 0.050, within 10%: 196 / 199
+=== STORAGE-PRECISION SIMULATION (vulnerable key) ===
+  relative error   observed n*   predicted n* (eps*cond(K^n) >= 1)
+      1e-14           9            10
+      1e-12           8             9
+      1e-10           7             7
+      1e-08           5             6
+      1e-06           4             5
+      1e-04           2             3
+maximum |observed - predicted| = 1 round(s)
+=== TEXT DEMO (mod p = 251, n = 1000000 rounds) ===
+plaintext : "REPEATED MATRIX ENCRYPTION IS LINEAR.  REPEATED MATRIX ENCRYPTION IS LINEAR.  "
+first 4 plaintext blocks (ASCII):
+   82   69   80
+   69   65   84
+   69   68   32
+   77   65   84
+first 4 ciphertext blocks:
+    17    44    74
+   236    44    33
+    36    51   192
+    77    62   248
+decrypted text identical to plaintext: 1
+blocks 1..13 vs 14..26 (same plaintext): 13 of 13 ciphertext blocks are identical -> pattern leak
+attacker uses plaintext blocks [1 2 3] only: recovers K^n exactly: 1, recovers full text: 1
